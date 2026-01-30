@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dot Collector Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            margin-bottom: 15px;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            gap: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff7e5f;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+            margin-top: 5px;
+        }
+
+        .game-board {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .instructions {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #a0a0c0;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #startBtn {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+        }
+
+        #resetBtn {
+            background: linear-gradient(to right, #f44336, #d32f2f);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 100;
+            border: 2px solid #ff7e5f;
+            box-shadow: 0 0 30px rgba(255, 126, 95, 0.5);
+        }
+
+        .game-over h2 {
+            font-size: 2.5rem;
+            color: #ff7e5f;
+            margin-bottom: 15px;
+        }
+
+        .game-over p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .dpad-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dpad-btn:active {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .center {
+            grid-column: 2;
+            grid-row: 2;
+            background: transparent;
+        }
+
+        .right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .down {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-board {
+                height: 400px;
+            }
+            
+            .mobile-controls {
+                display: block;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Dot Collector</h1>
+        <p class="subtitle">Collect the dots, grow bigger, avoid the walls!</p>
+    </div>
+    
+    <div class="game-container">
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">SCORE</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="size">10</div>
+                <div class="stat-label">SIZE</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="speed">1</div>
+                <div class="stat-label">SPEED LEVEL</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="dots">0/5</div>
+                <div class="stat-label">DOTS COLLECTED</div>
+            </div>
+        </div>
+        
+        <div class="game-board">
+            <canvas id="gameCanvas"></canvas>
+            <div class="game-over" id="gameOverScreen">
+                <h2>Game Over!</h2>
+                <p>Your final score: <span id="finalScore">0</span></p>
+                <p>You collected <span id="finalDots">0</span> dots</p>
+                <button id="restartBtn" style="margin-top: 15px;">Play Again</button>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="instructions">
+                <p>Use <strong>ARROW KEYS</strong> or <strong>WASD</strong> to move. Collect the colorful dots to grow and increase your score.</p>
+                <p>Every 5 dots increases the game speed! Avoid hitting the walls.</p>
+            </div>
+            
+            <div class="buttons">
+                <button id="startBtn">Start Game</button>
+                <button id="resetBtn">Reset Game</button>
+            </div>
+        </div>
+        
+        <div class="mobile-controls">
+            <div class="dpad">
+                <button class="dpad-btn up" id="upBtn">↑</button>
+                <button class="dpad-btn left" id="leftBtn">←</button>
+                <div class="dpad-btn center"></div>
+                <button class="dpad-btn right" id="rightBtn">→</button>
+                <button class="dpad-btn down" id="downBtn">↓</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Game assets courtesy of Kenney.nl | Created for GitHub Pages Publishing Tutorial</p>
+        <p>Move with arrow keys or WASD | Collect dots to grow!</p>
+    </div>
+
+    <script>
+        // Game variables
+        let canvas, ctx;
+        let gameRunning = false;
+        let score = 0;
+        let playerSize = 10;
+        let speedLevel = 1;
+        let dotsCollected = 0;
+        let dotsNeededForSpeedUp = 5;
+        
+        // Player object
+        let player = {
+            x: 300,
+            y: 250,
+            size: 10,
+            color: '#ff7e5f',
+            speed: 3,
+            dx: 0,
+            dy: 0
+        };
+        
+        // Dots array
+        let dots = [];
+        const maxDots = 10;
+        
+        // Initialize game
+        function init() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas dimensions
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            // Create initial dots
+            createDots();
+            
+            // Draw initial state
+            draw();
+            
+            // Event listeners
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
+            
+            // Button listeners
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+            
+            // Mobile controls
+            document.getElementById('upBtn').addEventListener('touchstart', () => movePlayer(0, -1));
+            document.getElementById('upBtn').addEventListener('touchend', stopPlayer);
+            document.getElementById('downBtn').addEventListener('touchstart', () => movePlayer(0, 1));
+            document.getElementById('downBtn').addEventListener('touchend', stopPlayer);
+            document.getElementById('leftBtn').addEventListener('touchstart', () => movePlayer(-1, 0));
+            document.getElementById('leftBtn').addEventListener('touchend', stopPlayer);
+            document.getElementById('rightBtn').addEventListener('touchstart', () => movePlayer(1, 0));
+            document.getElementById('rightBtn').addEventListener('touchend', stopPlayer);
+            
+            // Handle window resize
+            window.addEventListener('resize', handleResize);
+        }
+        
+        // Handle window resize
+        function handleResize() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            draw();
+        }
+        
+        // Create dots
+        function createDots() {
+            dots = [];
+            for (let i = 0; i < maxDots; i++) {
+                dots.push({
+                    x: Math.random() * (canvas.width - 20) + 10,
+                    y: Math.random() * (canvas.height - 20) + 10,
+                    size: 8 + Math.random() * 8,
+                    color: getRandomColor()
+                });
+            }
+        }
+        
+        // Get random color
+        function getRandomColor() {
+            const colors = [
+                '#FF5252', '#FF4081', '#E040FB', '#7C4DFF', 
+                '#536DFE', '#448AFF', '#40C4FF', '#18FFFF',
+                '#64FFDA', '#69F0AE', '#B2FF59', '#EEFF41'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // Draw everything
+        function draw() {
+            // Clear canvas with a slight fade effect
+            ctx.fillStyle = 'rgba(26, 26, 46, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw boundary
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+            
+            // Draw player
+            ctx.fillStyle = player.color;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Add a glow effect to player
+            ctx.shadowColor = player.color;
+            ctx.shadowBlur = 15;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // Draw dots
+            for (let dot of dots) {
+                ctx.fillStyle = dot.color;
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, dot.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Add glow to dots
+                ctx.shadowColor = dot.color;
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        // Update game state
+        function update() {
+            if (!gameRunning) return;
+            
+            // Move player
+            player.x += player.dx;
+            player.y += player.dy;
+            
+            // Wall collision detection
+            if (player.x - player.size < 10) {
+                player.x = 10 + player.size;
+                gameOver();
+            }
+            if (player.x + player.size > canvas.width - 10) {
+                player.x = canvas.width - 10 - player.size;
+                gameOver();
+            }
+            if (player.y - player.size < 10) {
+                player.y = 10 + player.size;
+                gameOver();
+            }
+            if (player.y + player.size > canvas.height - 10) {
+                player.y = canvas.height - 10 - player.size;
+                gameOver();
+            }
+            
+            // Check dot collision
+            for (let i = dots.length - 1; i >= 0; i--) {
+                let dot = dots[i];
+                let distance = Math.sqrt(
+                    Math.pow(player.x - dot.x, 2) + 
+                    Math.pow(player.y - dot.y, 2)
+                );
+                
+                if (distance < player.size + dot.size) {
+                    // Collect dot
+                    dots.splice(i, 1);
+                    
+                    // Increase score
+                    score += Math.round(dot.size * 2);
+                    
+                    // Increase player size (up to a limit)
+                    player.size += 0.5;
+                    if (player.size > 40) player.size = 40;
+                    
+                    // Update dots collected
+                    dotsCollected++;
+                    
+                    // Update stats
+                    updateStats();
+                    
+                    // Check if we need to speed up
+                    if (dotsCollected % dotsNeededForSpeedUp === 0) {
+                        speedLevel++;
+                        player.speed += 0.5;
+                        updateStats();
+                        
+                        // Add a new dot to replace the collected one
+                        if (dots.length < maxDots) {
+                            dots.push({
+                                x: Math.random() * (canvas.width - 20) + 10,
+                                y: Math.random() * (canvas.height - 20) + 10,
+                                size: 8 + Math.random() * 8,
+                                color: getRandomColor()
+                            });
+                        }
+                    }
+                    
+                    // Add a new dot
+                    dots.push({
+                        x: Math.random() * (canvas.width - 20) + 10,
+                        y: Math.random() * (canvas.height - 20) + 10,
+                        size: 8 + Math.random() * 8,
+                        color: getRandomColor()
+                    });
+                }
+            }
+            
+            // Draw updated state
+            draw();
+            
+            // Continue game loop
+            requestAnimationFrame(update);
+        }
+        
+        // Handle keyboard input
+        function handleKeyDown(e) {
+            if (!gameRunning) return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    player.dy = -player.speed;
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    player.dy = player.speed;
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    player.dx = -player.speed;
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    player.dx = player.speed;
+                    break;
+            }
+        }
+        
+        // Handle keyboard release
+        function handleKeyUp(e) {
+            if (!gameRunning) return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'ArrowDown':
+                case 'w':
+                case 'W':
+                case 's':
+                case 'S':
+                    player.dy = 0;
+                    break;
+                case 'ArrowLeft':
+                case 'ArrowRight':
+                case 'a':
+                case 'A':
+                case 'd':
+                case 'D':
+                    player.dx = 0;
+                    break;
+            }
+        }
+        
+        // Mobile controls
+        function movePlayer(dx, dy) {
+            if (!gameRunning) return;
+            player.dx = dx * player.speed;
+            player.dy = dy * player.speed;
+        }
+        
+        function stopPlayer() {
+            if (!gameRunning) return;
+            player.dx = 0;
+            player.dy = 0;
+        }
+        
+        // Update stats display
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('size').textContent = player.size.toFixed(1);
+            document.getElementById('speed').textContent = speedLevel;
+            document.getElementById('dots').textContent = `${dotsCollected}/${dotsNeededForSpeedUp}`;
+        }
+        
+        // Start game
+        function startGame() {
+            if (gameRunning) return;
+            
+            gameRunning = true;
+            document.getElementById('startBtn').textContent = "Pause Game";
+            document.getElementById('startBtn').onclick = pauseGame;
+            
+            // Start game loop
+            update();
+        }
+        
+        // Pause game
+        function pauseGame() {
+            gameRunning = false;
+            document.getElementById('startBtn').textContent = "Resume Game";
+            document.getElementById('startBtn').onclick = startGame;
+        }
+        
+        // Reset game
+        function resetGame() {
+            gameRunning = false;
+            
+            // Reset player
+            player.x = canvas.width / 2;
+            player.y = canvas.height / 2;
+            player.size = 10;
+            player.dx = 0;
+            player.dy = 0;
+            player.speed = 3;
+            
+            // Reset game variables
+            score = 0;
+            speedLevel = 1;
+            dotsCollected = 0;
+            
+            // Reset dots
+            createDots();
+            
+            // Update UI
+            updateStats();
+            document.getElementById('startBtn').textContent = "Start Game";
+            document.getElementById('startBtn').onclick = startGame;
+            document.getElementById('gameOverScreen').style.display = 'none';
+            
+            // Redraw
+            draw();
+        }
+        
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            
+            // Show game over screen
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalDots').textContent = dotsCollected;
+            document.getElementById('gameOverScreen').style.display = 'block';
+            
+            // Update button
+            document.getElementById('startBtn').textContent = "Start Game";
+            document.getElementById('startBtn').onclick = startGame;
+        }
+        
+        // Restart game
+        function restartGame() {
+            resetGame();
+            startGame();
+        }
+        
+        // Initialize game when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
